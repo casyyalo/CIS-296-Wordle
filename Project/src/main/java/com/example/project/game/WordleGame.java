@@ -14,6 +14,66 @@ public class WordleGame {
     // Stores the secret word that all players must guess.
     private final String secretWord;
 
+    //compares the player's guess to the secret word and returns feedback with color status
+    public GuessResults checkGuess(String guess)
+    {
+        //Reject guesses that are not 7 letters
+        if (guess == null || !guess.matches("[a-zA-Z]{7}"))
+        {
+            throw new IllegalArgumentException("Invalid guess");
+        }
+
+        //Check that the guess is in one of the collection of englis words
+        if (!WordBank.isValidWord(guess))
+        {
+            throw new IllegalArgumentException("This word is not in the accepted word lists");
+        }
+
+        guess = guess.toUpperCase(java.util.Locale.ROOT);
+
+        //stores result for each letter
+        Status[] statuses = new Status[WORD_LENGTH];
+
+        //Tracks which secret word letters have already been matched
+        boolean[] used = new boolean[WORD_LENGTH];
+
+        //identify letters in the right positions
+        for (int i = 0; i < WORD_LENGTH; i++)
+        {
+            if (guess.charAt(i) == secretWord.charAt(i))
+            {
+                statuses[i] = Status.GREEN;
+                used[i] = true;
+            }
+        }
+
+        //check for letters that weren't green
+        for (int i = 0; i < WORD_LENGTH; i++)
+        {
+            if (statuses[i] == Status.GREEN)
+            {
+                continue;
+            }
+
+            //Will assume the letter is absent until a match is found.
+            statuses[i] = Status.GRAY;
+
+            //Searches for an unmatched situation in the secret word
+            for (int x = 0; x < WORD_LENGTH; x++)
+            {
+                if (!used[x] &&  guess.charAt(i) == secretWord.charAt(x))
+                {
+                    statuses[i] = Status.YELLOW;
+                    used[x] = true;
+                    break;
+                }
+            }
+        }
+
+        //returns the guess with feedback of each letter
+        return new GuessResults(guess, statuses);
+    }
+
     // Constructor: creates a game using the given secret word.
     public WordleGame(String secretWord) {
 

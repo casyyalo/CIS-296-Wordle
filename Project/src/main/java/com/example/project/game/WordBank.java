@@ -15,10 +15,11 @@ public class WordBank {
             "KITCHEN", "BEDROOM", "PRESENT", "FANTASY",
             "FOREVER", "NETWORK", "PROGRAM", "COMPUTE",
             "EXAMPLE", "GENERAL", "SILENCE", "PERFECT",
-            "ORANGES", "GARDENS", "FASHION", "MILLION"
+            "ORANGES", "GARDENS", "FASHION", "MILLION",
+            "PICTURE"
     };
 
-    private static Random rand = new Random();
+    private static final Random rand = new Random();
 
     //Will generate a random word from the array
     public static String getRandomWord() {
