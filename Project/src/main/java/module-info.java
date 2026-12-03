@@ -5,6 +5,6 @@ module com.example.project {
     requires org.controlsfx.controls;
     requires org.kordamp.bootstrapfx.core;
 
-    opens com.example.project to javafx.fxml;
-    exports com.example.project;
+    opens com.example.project.gui to javafx.fxml;
+    exports com.example.project.gui;
 }
