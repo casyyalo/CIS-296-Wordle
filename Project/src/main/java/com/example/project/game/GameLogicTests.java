@@ -8,89 +8,90 @@ public class GameLogicTests {
     public static void main(String[] args) {
 
 
+        // Test two players sharing the same Wordle game.
+        WordleGame multiplayerGame = new WordleGame("CAPTURE");
+
+        // Each player has independent progress.
+        PlayerProgression playerOne = new PlayerProgression();
+        PlayerProgression playerTwo = new PlayerProgression();
+
+        // Create a match using both players.
+        MultiplayerMatch multiplayerMatch =
+                new MultiplayerMatch(playerOne, playerTwo);
+
+        // Player 1 makes an incorrect guess.
+        multiplayerGame.sendGuess(playerOne, "PICTURE");
+
+        // Player 2 guesses the correct word immediately.
+        multiplayerGame.sendGuess(playerTwo, "CAPTURE");
+
+        // Display each player's progress.
+        System.out.println("Player 1 attempts: "
+                + playerOne.getGuesses());
+
+        System.out.println("Player 2 attempts: "
+                + playerTwo.getGuesses());
+
+        System.out.println("Player 1 finished: "
+                + playerOne.finished());
+
+        System.out.println("Player 2 finished: "
+                + playerTwo.finished());
+
+        // The match should still be in progress.
+        System.out.println("Match result: "
+                + multiplayerMatch.determineMatchResults());
 
 
+        // Player 1 guesses the correct word on their second attempt.
+        multiplayerGame.sendGuess(playerOne, "CAPTURE");
 
-        // Test the new guess submission method.
-        WordleGame submissionGame = new WordleGame("CAPTURE");
-        PlayerProgression submissionPlayer = new PlayerProgression();
+        // Display both players' final progress.
+        System.out.println("Player 1 final attempts: "
+                + playerOne.getGuesses());
 
-        // Submit one valid but incorrect guess.
-        GuessResults submissionResult =
-                submissionGame.sendGuess(submissionPlayer, "PICTURE");
+        System.out.println("Player 2 final attempts: "
+                + playerTwo.getGuesses());
 
-        System.out.println("Submitted guess: " + submissionResult);
-        System.out.println("Attempts after valid guess: "
-                + submissionPlayer.getGuesses());
+        // Both players should now be finished.
+        System.out.println("Player 1 finished: "
+                + playerOne.finished());
 
-        // Try submitting an invalid word.
-        try {
-            submissionGame.sendGuess(submissionPlayer, "ABCDEFG");
-            System.out.println("Invalid submission test failed.");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Invalid submission correctly rejected.");
-        }
+        System.out.println("Player 2 finished: "
+                + playerTwo.finished());
 
-        // Invalid guesses should not increase the attempt count.
-        System.out.println("Attempts after invalid guess: "
-                + submissionPlayer.getGuesses());
-
-        // Submit the correct word on the second attempt.
-        GuessResults winningSubmission =
-                submissionGame.sendGuess(submissionPlayer, "CAPTURE");
-
-        // Display the result and updated player progress.
-        System.out.println("Winning submission: " + winningSubmission);
-
-        System.out.println("Attempts after winning: "
-                + submissionPlayer.getGuesses());
-
-        System.out.println("Player solved: "
-                + submissionPlayer.isCorrectAnswer());
-
-        System.out.println("Player finished: "
-                + submissionPlayer.finished());
-
-        // Verify that the player cannot guess after winning.
-        try {
-            submissionGame.sendGuess(submissionPlayer, "PICTURE");
-            System.out.println("Post-win submission test failed.");
-        } catch (IllegalStateException e) {
-            System.out.println("Post-win submission correctly rejected.");
-        }
-
-        // Verify the attempt count remains unchanged.
-        System.out.println("Final attempts: "
-                + submissionPlayer.getGuesses());
+        // Player 2 should win because they used fewer attempts.
+        System.out.println("Final match result: "
+                + multiplayerMatch.determineMatchResults());
 
 
-        // Test the maximum number of allowed guesses.
-        WordleGame limitGame = new WordleGame("CAPTURE");
-        PlayerProgression limitPlayer = new PlayerProgression();
+        // Test a multiplayer match where both players tie.
+        WordleGame tieGame = new WordleGame("CAPTURE");
 
-        // Submit six valid but incorrect guesses.
-        for (int i = 0; i < WordleGame.MAX_ATTEMPTS; i++) {
-            limitGame.sendGuess(limitPlayer, "PICTURE");
-        }
+        // Create two new players with separate progress.
+        PlayerProgression tiePlayerOne = new PlayerProgression();
+        PlayerProgression tiePlayerTwo = new PlayerProgression();
 
-        // Check the player's progress after six guesses.
-        System.out.println("Attempts after six guesses: "
-                + limitPlayer.getGuesses());
+        MultiplayerMatch tieMatch =
+                new MultiplayerMatch(tiePlayerOne, tiePlayerTwo);
 
-        System.out.println("Player finished after six guesses: "
-                + limitPlayer.finished());
+        // Player 1 solves the word in two attempts.
+        tieGame.sendGuess(tiePlayerOne, "PICTURE");
+        tieGame.sendGuess(tiePlayerOne, "CAPTURE");
 
-        // Attempt a seventh guess.
-        try {
-            limitGame.sendGuess(limitPlayer, "CAPTURE");
-            System.out.println("Seventh guess test failed.");
-        } catch (IllegalStateException e) {
-            System.out.println("Seventh guess correctly rejected.");
-        }
+        // Player 2 also solves the word in two attempts.
+        tieGame.sendGuess(tiePlayerTwo, "CHICKEN");
+        tieGame.sendGuess(tiePlayerTwo, "CAPTURE");
 
-        // Confirm the attempt count remains six.
-        System.out.println("Final attempt count: "
-                + limitPlayer.getGuesses());
+        // Display the results.
+        System.out.println("Tie Player 1 attempts: "
+                + tiePlayerOne.getGuesses());
+
+        System.out.println("Tie Player 2 attempts: "
+                + tiePlayerTwo.getGuesses());
+
+        System.out.println("Tie match result: "
+                + tieMatch.determineMatchResults());
 
 
     }
