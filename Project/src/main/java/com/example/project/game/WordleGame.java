@@ -74,6 +74,27 @@ public class WordleGame {
         return new GuessResults(guess, statuses);
     }
 
+    //Should process a player's guess and update their progress, while invalid guesses do not use an attempt
+    public GuessResults sendGuess (PlayerProgression player, String guess)
+    {
+        if (player == null)
+        {
+            throw new IllegalArgumentException("Player is null");
+        }
+
+        if (player.finished())
+        {
+            throw new IllegalStateException("Player is finished playing the game.");
+
+        }
+        //Will validate the word and calculate the letter feedback
+        GuessResults results = checkGuess(guess);
+
+        player.recordGuesses(results);
+
+        return results;
+    }
+
     // Constructor: creates a game using the given secret word.
     public WordleGame(String secretWord) {
 
