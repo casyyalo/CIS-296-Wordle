@@ -16,7 +16,7 @@ public class WordBank {
             "FOREVER", "NETWORK", "PROGRAM", "COMPUTE",
             "EXAMPLE", "GENERAL", "SILENCE", "PERFECT",
             "ORANGES", "GARDENS", "FASHION", "MILLION",
-            "PICTURE"
+            "PICTURE", "PUPPETS", "LETTERS"
     };
 
     private static final Random rand = new Random();
