@@ -42,7 +42,7 @@ public class DatabaseManager {
         }
     }
 
-    /** A new connection with foreign keys on. Callers close it (try-with-resources). */
+    /** A new connection with foreign keys on. Callers close it. */
     public Connection getConnection() throws SQLException {
         return DriverManager.getConnection(url, config);
     }
