@@ -45,6 +45,11 @@ public class PlayerProgression {
         {
             throw new IllegalStateException("Player has already finished their game");
         }
+
+        if (guessResults == null)
+        {
+            throw new IllegalArgumentException("guessResults cannot be null");
+        }
         //increments for each valid guess
         guesses++;
 
