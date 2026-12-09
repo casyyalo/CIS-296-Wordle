@@ -105,6 +105,9 @@ public class WordleGame {
                     "Secret word must contain exactly 7 letters."
             );
         }
+        if (!WordBank.isValidWord(secretWord)) {
+            throw new IllegalArgumentException("Invalid secret word");
+        }
 
         // Convert the word to uppercase for consistent comparisons.
         this.secretWord = secretWord.toUpperCase(Locale.ROOT);

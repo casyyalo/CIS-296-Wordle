@@ -53,6 +53,20 @@ public class GameLogicTests {
                 + failedPlayer.getRemainingGuesses());
 
 
+        // Test that an invalid secret word cannot start a game.
+        try {
+            WordleGame invalidGame = new WordleGame("ABCDEFG");
+            System.out.println("Invalid secret word test failed.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid secret word correctly rejected.");
+        }
+
+        // Test that a valid secret word still works.
+        WordleGame validGame = new WordleGame("CAPTURE");
+        System.out.println("Valid secret word accepted.");
+
+
+
 
 
     }
