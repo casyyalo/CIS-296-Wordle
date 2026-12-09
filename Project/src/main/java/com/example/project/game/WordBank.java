@@ -59,4 +59,27 @@ public class WordBank {
         return false;
     }
 
+
+    // Checks if a word can be selected as the secret answer.
+    public static boolean isSecretWord(String word) {
+
+        // Reject invalid words.
+        if (word == null || !word.matches("[a-zA-Z]{7}")) {
+            return false;
+        }
+
+        // Convert to uppercase.
+        word = word.toUpperCase(Locale.ROOT);
+
+        // Search only the secret word list.
+        for (String secretWord : SECRET_WORDS) {
+            if (secretWord.equals(word)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
 }

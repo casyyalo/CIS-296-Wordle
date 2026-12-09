@@ -67,6 +67,68 @@ public class GameLogicTests {
 
 
 
+        System.out.println("CAPTURE is a secret word: "
+                + WordBank.isSecretWord("CAPTURE"));
+
+        System.out.println("TEACHER is a secret word: "
+                + WordBank.isSecretWord("TEACHER"));
+
+        System.out.println("capture is a secret word: "
+                + WordBank.isSecretWord("capture"));
+
+        System.out.println("ABCDEFG is a secret word: "
+                + WordBank.isSecretWord("ABCDEFG"));
+
+
+
+        // Test that additional valid guesses cannot become secret words.
+        try {
+            WordleGame invalidSecret = new WordleGame("TEACHER");
+            System.out.println("Secret word restriction test failed.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Non-secret word correctly rejected.");
+        }
+
+        // Verify that TEACHER is still an accepted guess.
+        System.out.println("TEACHER is a valid guess: "
+                + WordBank.isValidWord("TEACHER"));
+
+        // Verify that CAPTURE can still be used as the answer.
+        WordleGame validSecret = new WordleGame("CAPTURE");
+        System.out.println("CAPTURE accepted as secret word.");
+
+
+
+        // Test invalid feedback length.
+        try {
+            new GuessResults("CAPTURE", new Status[]{Status.GREEN});
+            System.out.println("Invalid feedback test failed.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid feedback length correctly rejected.");
+        }
+
+        // Test null feedback.
+        try {
+            new GuessResults("CAPTURE", null);
+            System.out.println("Null feedback test failed.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Null feedback correctly rejected.");
+        }
+
+        // Test valid feedback.
+        Status[] feedback = {
+                Status.GREEN, Status.GREEN, Status.GREEN,
+                Status.GREEN, Status.GREEN, Status.GREEN,
+                Status.GREEN
+        };
+
+        GuessResults validResult = new GuessResults("CAPTURE", feedback);
+
+        System.out.println("Valid result created: " + validResult);
+        System.out.println("Correct guess: " + validResult.isCorrectGuess());
+
+
+
 
 
     }
