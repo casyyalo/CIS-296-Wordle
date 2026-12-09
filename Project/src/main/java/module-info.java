@@ -1,6 +1,7 @@
 module com.example.project {
     requires javafx.controls;
     requires javafx.fxml;
+    requires java.logging;
 
     requires org.controlsfx.controls;
     requires org.kordamp.bootstrapfx.core;

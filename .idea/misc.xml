@@ -8,7 +8,11 @@
       </list>
     </option>
   </component>
+<<<<<<< HEAD
   <component name="ProjectRootManager" version="2" project-jdk-name="openjdk-27" project-jdk-type="JavaSDK">
+=======
+  <component name="ProjectRootManager" version="2" project-jdk-name="26" project-jdk-type="JavaSDK">
+>>>>>>> df82f398d89e4d9ef370b0a11d7d39e20d6b9655
     <output url="file://$PROJECT_DIR$/out" />
   </component>
 </project>
