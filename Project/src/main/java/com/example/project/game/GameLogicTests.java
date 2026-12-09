@@ -8,90 +8,76 @@ public class GameLogicTests {
     public static void main(String[] args) {
 
 
-        // Test two players sharing the same Wordle game.
-        WordleGame multiplayerGame = new WordleGame("CAPTURE");
 
-        // Each player has independent progress.
-        PlayerProgression playerOne = new PlayerProgression();
-        PlayerProgression playerTwo = new PlayerProgression();
+        // Test submitting a null guess.
+        WordleGame validationGame = new WordleGame("CAPTURE");
+        PlayerProgression validationPlayer = new PlayerProgression();
 
-        // Create a match using both players.
-        MultiplayerMatch multiplayerMatch =
-                new MultiplayerMatch(playerOne, playerTwo);
+        try {
+            validationGame.sendGuess(validationPlayer, null);
 
-        // Player 1 makes an incorrect guess.
-        multiplayerGame.sendGuess(playerOne, "PICTURE");
+            // This should not execute if validation works.
+            System.out.println("Null guess test failed.");
 
-        // Player 2 guesses the correct word immediately.
-        multiplayerGame.sendGuess(playerTwo, "CAPTURE");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Null guess correctly rejected.");
+        }
 
-        // Display each player's progress.
-        System.out.println("Player 1 attempts: "
-                + playerOne.getGuesses());
-
-        System.out.println("Player 2 attempts: "
-                + playerTwo.getGuesses());
-
-        System.out.println("Player 1 finished: "
-                + playerOne.finished());
-
-        System.out.println("Player 2 finished: "
-                + playerTwo.finished());
-
-        // The match should still be in progress.
-        System.out.println("Match result: "
-                + multiplayerMatch.determineMatchResults());
+        // A rejected guess should not use an attempt.
+        System.out.println("Attempts after null guess: "
+                + validationPlayer.getGuesses());
 
 
-        // Player 1 guesses the correct word on their second attempt.
-        multiplayerGame.sendGuess(playerOne, "CAPTURE");
 
-        // Display both players' final progress.
-        System.out.println("Player 1 final attempts: "
-                + playerOne.getGuesses());
+        // Test a guess containing numbers.
+        try {
+            validationGame.sendGuess(validationPlayer, "ABC1234");
 
-        System.out.println("Player 2 final attempts: "
-                + playerTwo.getGuesses());
+            // This should not execute if validation works.
+            System.out.println("Number guess test failed.");
 
-        // Both players should now be finished.
-        System.out.println("Player 1 finished: "
-                + playerOne.finished());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Number guess correctly rejected.");
+        }
 
-        System.out.println("Player 2 finished: "
-                + playerTwo.finished());
-
-        // Player 2 should win because they used fewer attempts.
-        System.out.println("Final match result: "
-                + multiplayerMatch.determineMatchResults());
+        // Invalid guesses should not increase the attempt count.
+        System.out.println("Attempts after number guess: "
+                + validationPlayer.getGuesses());
 
 
-        // Test a multiplayer match where both players tie.
-        WordleGame tieGame = new WordleGame("CAPTURE");
+        // Test a guess that is too short.
+        try {
+            validationGame.sendGuess(validationPlayer, "APPLE");
+            System.out.println("Short word test failed.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Short word correctly rejected.");
+        }
 
-        // Create two new players with separate progress.
-        PlayerProgression tiePlayerOne = new PlayerProgression();
-        PlayerProgression tiePlayerTwo = new PlayerProgression();
+        // Test a guess that is too long.
+        try {
+            validationGame.sendGuess(validationPlayer, "ELEPHANTS");
+            System.out.println("Long word test failed.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Long word correctly rejected.");
+        }
 
-        MultiplayerMatch tieMatch =
-                new MultiplayerMatch(tiePlayerOne, tiePlayerTwo);
+        // Neither invalid guess should consume an attempt.
+        System.out.println("Attempts after length tests: "
+                + validationPlayer.getGuesses());
 
-        // Player 1 solves the word in two attempts.
-        tieGame.sendGuess(tiePlayerOne, "PICTURE");
-        tieGame.sendGuess(tiePlayerOne, "CAPTURE");
 
-        // Player 2 also solves the word in two attempts.
-        tieGame.sendGuess(tiePlayerTwo, "CHICKEN");
-        tieGame.sendGuess(tiePlayerTwo, "CAPTURE");
+        // Test submitting a guess without a valid player.
+        try {
+            validationGame.sendGuess(null, "CAPTURE");
+            System.out.println("Null player test failed.");
 
-        // Display the results.
-        System.out.println("Tie Player 1 attempts: "
-                + tiePlayerOne.getGuesses());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Null player correctly rejected.");
+        }
 
-        System.out.println("Tie Player 2 attempts: "
-                + tiePlayerTwo.getGuesses());
-
-        System.out.println("Tie match result: "
-                + tieMatch.determineMatchResults());
+        // Verify the original player's progress is unchanged.
+        System.out.println("Player attempts after null player test: "
+                + validationPlayer.getGuesses());
 
 
     }
