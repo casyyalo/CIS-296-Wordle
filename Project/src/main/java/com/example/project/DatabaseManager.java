@@ -1,5 +1,7 @@
 package com.example.project;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -29,8 +31,16 @@ public class DatabaseManager {
             """;
     private final String url;
     private final Properties config = new Properties();
+    private static final String FILE_NAME = "Wordle_database.db";
+    public DatabaseManager() { this(locate()); }
 
-    public DatabaseManager() { this("wordle.db"); }
+    private static String locate() {
+        for (Path dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
+            Path file = dir.resolve(FILE_NAME);
+            if (Files.exists(file) || Files.exists(dir.resolve(".git"))) return file.toString();
+        }
+        return FILE_NAME;
+    }
 
     public DatabaseManager(String dbPath) {
         url = "jdbc:sqlite:" + dbPath;

@@ -9,5 +9,5 @@ module com.example.project {
 
     opens com.example.project.gui to javafx.fxml;
     exports com.example.project.gui;
-    opens com.example.project; 
+    opens com.example.project;
 }
