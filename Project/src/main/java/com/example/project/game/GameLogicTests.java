@@ -9,23 +9,32 @@ public class GameLogicTests {
 
 
 
-
-
-        // Test that null results do not increase the guess count.
-        PlayerProgression testPlayer = new PlayerProgression();
-
+        // Test that null players are rejected.
         try {
-            testPlayer.recordGuesses(null);
-            System.out.println("Null guess results test failed.");
+            new MultiplayerMatch(null, new PlayerProgression());
+            System.out.println("Null player test failed.");
         } catch (IllegalArgumentException e) {
-            System.out.println("Null guess results correctly rejected.");
+            System.out.println("Null player correctly rejected.");
         }
 
-        System.out.println("Guesses after rejected result: "
-                + testPlayer.getGuesses());
+        // Test that the same player cannot occupy both positions.
+        PlayerProgression samePlayer = new PlayerProgression();
 
-        System.out.println("Remaining guesses: "
-                + testPlayer.getRemainingGuesses());
+        try {
+            new MultiplayerMatch(samePlayer, samePlayer);
+            System.out.println("Duplicate player test failed.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Duplicate player correctly rejected.");
+        }
+
+        // Test that two different players can start a match.
+        MultiplayerMatch validMatch = new MultiplayerMatch(
+                new PlayerProgression(),
+                new PlayerProgression()
+        );
+
+        System.out.println("Valid match result: "
+                + validMatch.determineMatchResults());
 
 
 

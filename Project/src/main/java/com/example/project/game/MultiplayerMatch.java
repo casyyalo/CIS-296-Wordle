@@ -1,12 +1,23 @@
 package com.example.project.game;
 
-import java.util.regex.MatchResult;
+
 
 public class MultiplayerMatch {
     private final PlayerProgression player1;
     private final PlayerProgression player2;
 
     public MultiplayerMatch(PlayerProgression player1, PlayerProgression player2) {
+
+        if (player1 == null || player2 == null)
+        {
+            throw new IllegalArgumentException("players cannot be null");
+        }
+
+        if (player1 == player2)
+        {
+            throw new IllegalArgumentException("players cannot be the same");
+        }
+
         this.player1 = player1;
         this.player2 = player2;
     }
