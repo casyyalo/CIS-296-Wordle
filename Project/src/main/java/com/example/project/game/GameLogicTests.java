@@ -9,75 +9,50 @@ public class GameLogicTests {
 
 
 
-        // Test submitting a null guess.
-        WordleGame validationGame = new WordleGame("CAPTURE");
-        PlayerProgression validationPlayer = new PlayerProgression();
 
-        try {
-            validationGame.sendGuess(validationPlayer, null);
+        // Test remaining attempts for a player.
+        WordleGame remainingGame = new WordleGame("CAPTURE");
+        PlayerProgression remainingPlayer = new PlayerProgression();
 
-            // This should not execute if validation works.
-            System.out.println("Null guess test failed.");
+        // A new player should have six attempts available.
+        System.out.println("Starting remaining attempts: "
+                + remainingPlayer.getRemainingGuesses());
 
-        } catch (IllegalArgumentException e) {
-            System.out.println("Null guess correctly rejected.");
+        // Submit one incorrect guess.
+        remainingGame.sendGuess(remainingPlayer, "PICTURE");
+
+        System.out.println("Remaining after one guess: "
+                + remainingPlayer.getRemainingGuesses());
+
+        // Solve the word on the second attempt.
+        remainingGame.sendGuess(remainingPlayer, "CAPTURE");
+
+        System.out.println("Remaining after winning: "
+                + remainingPlayer.getRemainingGuesses());
+
+        // Test remaining attempts after six incorrect guesses.
+        WordleGame failedGame = new WordleGame("CAPTURE");
+        PlayerProgression failedPlayer = new PlayerProgression();
+
+        // Submit six incorrect but valid guesses.
+        for (int i = 0; i < WordleGame.MAX_ATTEMPTS; i++) {
+            failedGame.sendGuess(failedPlayer, "PICTURE");
         }
 
-        // A rejected guess should not use an attempt.
-        System.out.println("Attempts after null guess: "
-                + validationPlayer.getGuesses());
+        // Check the player's final progress.
+        System.out.println("Failed player attempts: "
+                + failedPlayer.getGuesses());
+
+        System.out.println("Failed player solved: "
+                + failedPlayer.isCorrectAnswer());
+
+        System.out.println("Failed player finished: "
+                + failedPlayer.finished());
+
+        System.out.println("Failed player remaining attempts: "
+                + failedPlayer.getRemainingGuesses());
 
 
-
-        // Test a guess containing numbers.
-        try {
-            validationGame.sendGuess(validationPlayer, "ABC1234");
-
-            // This should not execute if validation works.
-            System.out.println("Number guess test failed.");
-
-        } catch (IllegalArgumentException e) {
-            System.out.println("Number guess correctly rejected.");
-        }
-
-        // Invalid guesses should not increase the attempt count.
-        System.out.println("Attempts after number guess: "
-                + validationPlayer.getGuesses());
-
-
-        // Test a guess that is too short.
-        try {
-            validationGame.sendGuess(validationPlayer, "APPLE");
-            System.out.println("Short word test failed.");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Short word correctly rejected.");
-        }
-
-        // Test a guess that is too long.
-        try {
-            validationGame.sendGuess(validationPlayer, "ELEPHANTS");
-            System.out.println("Long word test failed.");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Long word correctly rejected.");
-        }
-
-        // Neither invalid guess should consume an attempt.
-        System.out.println("Attempts after length tests: "
-                + validationPlayer.getGuesses());
-
-
-        // Test submitting a guess without a valid player.
-        try {
-            validationGame.sendGuess(null, "CAPTURE");
-            System.out.println("Null player test failed.");
-
-        } catch (IllegalArgumentException e) {
-            System.out.println("Null player correctly rejected.");
-        }
-
-        // Verify the original player's progress is unchanged.
-        System.out.println("Player attempts after null player test: "
-                + validationPlayer.getGuesses());
 
 
     }

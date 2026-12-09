@@ -16,6 +16,16 @@ public class PlayerProgression {
         return guesses;
     }
 
+    public int getRemainingGuesses()
+    {
+        if (finished())
+        {
+            return 0;
+        }
+
+        return WordleGame.MAX_ATTEMPTS - guesses;
+    }
+
     public boolean isCorrectAnswer()
     {
         return correctAnswer;
