@@ -41,5 +41,6 @@
     <Label fx:id="answerLabel" text=""/>
     <Label fx:id="finalScoreLabel" text=""/>
     <Button text="Play Again" onAction="#onPlayAgainClick"/>
+    <Button text="Back to Main Menu" onAction="#onBackToMenuClick"/>
 
 </VBox>

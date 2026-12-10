@@ -9,6 +9,11 @@ import com.example.project.game.Status;
 import java.util.ArrayList;
 import java.util.List;
 import com.example.project.client.WordleClient;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import java.io.IOException;
 
 public class GameController {
 
@@ -224,4 +229,29 @@ public class GameController {
         statusLabel.setText("Please return to the main menu to start a new match.");
     }
 
+    @FXML
+    protected void onBackToMenuClick() {
+        try {
+            // Close the connection to the server
+            if (client != null) {
+                client.close();
+            }
+
+            // Load the main menu
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("hello-view.fxml")
+            );
+
+            Parent root = loader.load();
+
+            // Switch the current window to the main menu
+            Stage stage = (Stage) gameBoard.getScene().getWindow();
+            stage.setScene(new Scene(root));
+            stage.setTitle("Wordle");
+
+        } catch (IOException e) {
+            statusLabel.setText("Could not return to the main menu.");
+            e.printStackTrace();
+        }
+    }
 }
