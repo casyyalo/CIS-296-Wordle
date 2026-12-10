@@ -1,5 +1,12 @@
 package com.example.project.game;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
+
 public class WordBank {
 
     //This stores the 7-letter words to which the system will use for the game
@@ -9,17 +16,39 @@ public class WordBank {
             "JUKEBOX", "PUZZLED", "GRIZZLY", "JUJUBES", "PUZZLES",
             "JUJUTSU", "KICKBOX", "COUNTRY", "CHICKEN", "HISTORY", "CAPTURE"
     };
-    private static final String[] VALID_WORDS = {
 
-            "TEACHER", "ANIMALS", "MONSTER", "FLOWERS",
-            "KITCHEN", "BEDROOM", "PRESENT", "FANTASY",
-            "FOREVER", "NETWORK", "PROGRAM", "COMPUTE",
-            "EXAMPLE", "GENERAL", "SILENCE", "PERFECT",
-            "ORANGES", "GARDENS", "FASHION", "MILLION",
-            "PICTURE", "PUPPETS", "LETTERS"
-    };
+    // decided to put all words in a txt file instead of an array
+    private static final String WORD_FILE = "words7.txt";
+
+    private static final Set<String> VALID_WORDS = loadWords(WORD_FILE);
 
     private static final Random rand = new Random();
+
+    private static Set<String> loadWords(String fileName) {
+        Set<String> words = new HashSet<>();
+
+        // getResourceAsStream finds the file inside the project (or the built jar), not on the desktop
+        InputStream stream = WordBank.class.getResourceAsStream(fileName);
+        if (stream == null) {
+            System.out.println("WordBank: could not find " + fileName + ", only secret words will be accepted.");
+            return words;
+        }
+
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String word = line.trim().toUpperCase(Locale.ROOT);
+                if (word.matches("[A-Z]{7}")) {
+                    words.add(word);
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("WordBank: error reading " + fileName + ": " + e.getMessage());
+        }
+
+        System.out.println("WordBank: loaded " + words.size() + " words from " + fileName);
+        return words;
+    }
 
     //Will generate a random word from the array
     public static String getRandomWord() {
@@ -38,25 +67,13 @@ public class WordBank {
         word = word.toUpperCase(java.util.Locale.ROOT);
 
         //The secret words count as valid guesses
-        for (String secretWord : SECRET_WORDS)
+        if (isSecretWord(word))
         {
-            if(secretWord.equals(word))
-            {
-                return true;
-            }
+            return true;
         }
 
-        //check the other additional accepted English words.
-        for (String validWord : VALID_WORDS)
-        {
-            if(validWord.equals(word))
-            {
-                return true;
-            }
-        }
-
-        //Will reject the words that are not in either array collections
-        return false;
+        //check the words loaded from the text file
+        return VALID_WORDS.contains(word);
     }
 
 
