@@ -1,4 +1,4 @@
-package com.example.project;
+package com.example.project.database;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
