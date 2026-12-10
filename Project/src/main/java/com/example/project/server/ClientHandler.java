@@ -6,7 +6,7 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 
-/** Talks to one client, Runs on its own thread.Reads lines like "JOIN|Carl" from the client and passes them to the GameManager. */
+// For the server to talk to one client, Runs on its own thread.Reads lines like "JOIN|Carl" from the client and passes them to the GameManager.
 
 public class ClientHandler implements Runnable {
 
@@ -47,27 +47,38 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    /** Splits a message like "JOIN|Carl" into its parts and reacts to it. */
+    // Splits a message like "JOIN|Carl" into its parts and reacts to it.
     private void handleMessage(String line) {
         String[] parts = line.split("\\|");
         String command = parts[0];
 
         switch (command) {
             case "JOIN":
-                if (parts.length < 2 || parts[1].isBlank()) {
+                if (username != null) {
+                    sendMessage("ERROR|You already joined");
+                } else if (parts.length < 2 || parts[1].isBlank()) {
                     sendMessage("ERROR|JOIN needs a username");
                 } else {
                     username = parts[1].trim();
                     gameManager.playerJoined(this);
                 }
                 break;
-            // Later: case "GUESS": gameManager.handleGuess(this, parts[1]); break;
+            case "GUESS":
+                // A message like "GUESS|CHICKEN". GameManager checks it against the secret word.
+                if (username == null) {
+                    sendMessage("ERROR|Send JOIN before guessing");
+                } else if (parts.length < 2 || parts[1].isBlank()) {
+                    sendMessage("ERROR|GUESS needs a word");
+                } else {
+                    gameManager.handleGuess(this, parts[1].trim());
+                }
+                break;
             default:
                 sendMessage("ERROR|Unknown command: " + command);
         }
     }
 
-    /** Sends one line to this client. */
+    // Sends one line to this client.
     public void sendMessage(String message) {
         if (out != null) {
             out.println(message);
