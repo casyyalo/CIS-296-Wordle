@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class DatabaseTest {
     private PlayerDAO players;
     private GameDAO games;
-    private Player donovan, player2, carol;
+    private Player donovan, edmund, carol;
 
     @BeforeEach
     void setUp(@TempDir Path dir) throws SQLException {
@@ -27,7 +27,7 @@ class DatabaseTest {
         players = new PlayerDAO(db);
         games = new GameDAO(db);
         donovan = players.getOrCreate("Donovan");
-        player2 = players.getOrCreate("Edmund");
+        edmund = players.getOrCreate("Edmund");
         carol = players.getOrCreate("Carol");
     }
 
@@ -43,9 +43,9 @@ class DatabaseTest {
 
     @Test
     void winIsSavedAndUpdatesWinnerAndLoser() throws SQLException {
-        int id = games.saveGame(donovan.id(), player2.id(), "example", player2.id());
+        int id = games.saveGame(donovan.id(), edmund.id(), "example", edmund.id());
 
-        assertEquals(new Player(player2.id(), "Edmund", 1, 0, 0), players.find("Edmund"));
+        assertEquals(new Player(edmund.id(), "Edmund", 1, 0, 0), players.find("Edmund"));
         assertEquals(new Player(donovan.id(), "Donovan", 0, 1, 0), players.find("Donovan"));
         assertEquals(0, players.find("Carol").gamesPlayed());       // bystander untouched
         Game g = games.getGamesForPlayer(donovan.id(), 10).get(0);
@@ -56,20 +56,20 @@ class DatabaseTest {
 
     @Test
     void drawIsSavedAndUpdatesBothPlayers() throws SQLException {
-        games.saveGame(donovan.id(), player2.id(), "EXAMPLE", null);
+        games.saveGame(donovan.id(), edmund.id(), "EXAMPLE", null);
 
         assertEquals(1, players.find("Donovan").draws());
         assertEquals(1, players.find("Edmund").draws());
-        Game g = games.getGamesForPlayer(player2.id(), 10).get(0);
+        Game g = games.getGamesForPlayer(edmund.id(), 10).get(0);
         assertNull(g.winner());
         assertEquals("DRAW", g.result());
     }
 
     @Test
     void invalidMatchIsRejectedAndNothingIsSaved() {
-        assertThrows(SQLException.class, () -> games.saveGame(donovan.id(), player2.id(), "WORDLE", null));   // 6 letters
-        assertThrows(SQLException.class, () -> games.saveGame(donovan.id(), player2.id(), "EXAMPL3", null));  // not letters
-        assertThrows(SQLException.class, () -> games.saveGame(donovan.id(), player2.id(), "EXAMPLE", carol.id())); // winner not playing
+        assertThrows(SQLException.class, () -> games.saveGame(donovan.id(), edmund.id(), "WORDLE", null));   // 6 letters
+        assertThrows(SQLException.class, () -> games.saveGame(donovan.id(), edmund.id(), "EXAMPL3", null));  // not letters
+        assertThrows(SQLException.class, () -> games.saveGame(donovan.id(), edmund.id(), "EXAMPLE", carol.id())); // winner not playing
         assertThrows(SQLException.class, () -> games.saveGame(donovan.id(), donovan.id(), "EXAMPLE", null)); // same player twice
         assertThrows(SQLException.class, () -> games.saveGame(donovan.id(), 999, "EXAMPLE", null));          // unknown player
 
@@ -83,8 +83,8 @@ class DatabaseTest {
     @Test
     void leaderboardRanksByWinsThenFewestLossesAndRespectsLimit() throws SQLException {
         games.saveGame(carol.id(), donovan.id(), "EXAMPLE", carol.id());
-        games.saveGame(carol.id(), player2.id(), "ANOTHER", carol.id());
-        games.saveGame(donovan.id(), player2.id(), "PLAYERS", donovan.id());
+        games.saveGame(carol.id(), edmund.id(), "ANOTHER", carol.id());
+        games.saveGame(donovan.id(), edmund.id(), "PLAYERS", donovan.id());
         players.getOrCreate("Newbie");
         // Carol 2-0-0, Donovan 1-1-0, Player2 0-2-0, Newbie has no games so is not listed
 
@@ -99,14 +99,14 @@ class DatabaseTest {
     @Test
     void twoServerThreadsSavingAtTheSameTimeLoseNothing() throws Exception {
         ExecutorService pool = Executors.newFixedThreadPool(2);
-        Future<?> a = pool.submit(() -> { for (int i = 0; i < 25; i++) games.saveGame(donovan.id(), player2.id(), "EXAMPLE", donovan.id()); return null; });
-        Future<?> b = pool.submit(() -> { for (int i = 0; i < 25; i++) games.saveGame(carol.id(), player2.id(), "EXAMPLE", null); return null; });
+        Future<?> a = pool.submit(() -> { for (int i = 0; i < 25; i++) games.saveGame(donovan.id(), edmund.id(), "EXAMPLE", donovan.id()); return null; });
+        Future<?> b = pool.submit(() -> { for (int i = 0; i < 25; i++) games.saveGame(carol.id(), edmund.id(), "EXAMPLE", null); return null; });
         a.get();
         b.get();
         pool.shutdown();
 
         assertEquals(new Player(donovan.id(), "Donovan", 25, 0, 0), players.find("Donovan"));
-        assertEquals(new Player(player2.id(), "Edmund", 0, 25, 25), players.find("Edmund"));
-        assertEquals(50, games.getGamesForPlayer(player2.id(), 100).size());
+        assertEquals(new Player(edmund.id(), "Edmund", 0, 25, 25), players.find("Edmund"));
+        assertEquals(50, games.getGamesForPlayer(edmund.id(), 100).size());
     }
 }

@@ -4,7 +4,8 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 
-/** Starts the Wordle server. Waits for exactly two players to connect, gives each one its own ClientHandler thread, and then stops accepting new connections. */
+// Starts wordle server, wait for 2 players to connect & each is sent into its own ClientHandler thread, stop accepting new connections after.
+
 public class Server {
 
     public static final int PORT = 12900;
