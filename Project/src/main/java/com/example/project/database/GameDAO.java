@@ -1,4 +1,4 @@
-package com.example.project;
+package com.example.project.database;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -14,7 +14,7 @@ public class GameDAO {
     public record Game(int id, String player1, String player2, String targetWord, String winner, String result, String datePlayed) {}
 
     private static final String INSERT_GAME = "INSERT INTO Games (player1_id, player2_id, target_word, winner_id) VALUES (?, ?, ?, ?)";
-    // ?1 = winner (NULL for a draw), ?2/?3 = the two players. "x IS y" is always 0 or 1, never NULL.
+    // 1 = winner (NULL for a draw), 2/3 = the two players. "x or y" is always 0 or 1, never NULL.
     private static final String UPDATE_STATS = """
             UPDATE Players SET wins   = wins   + (player_id IS ?1),
                                losses = losses + (?1 IS NOT NULL AND player_id IS NOT ?1),
@@ -58,7 +58,7 @@ public class GameDAO {
         }
     }
 
-    /** A player's most recent matches, newest first. winner is null for a draw. */
+    /** A player's most recent matches, newest first. Winner is null for a draw. */
     public List<Game> getGamesForPlayer(int playerId, int limit) throws SQLException {
         try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(HISTORY)) {
             ps.setInt(1, playerId);

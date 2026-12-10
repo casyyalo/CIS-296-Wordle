@@ -1,4 +1,4 @@
-package com.example.project;
+package com.example.project.database;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -23,7 +23,8 @@ public class PlayerDAO {
     public Player getOrCreate(String username) throws SQLException {
         String name = clean(username);
         try (Connection c = db.getConnection();
-             PreparedStatement ps = c.prepareStatement("INSERT OR IGNORE INTO Players (username) VALUES (?)")) {
+             PreparedStatement ps = c.prepareStatement("INSERT OR IGNORE INTO Players (username) VALUES (?)"))
+        {
             ps.setString(1, name);
             ps.executeUpdate();
             return find(c, name);
@@ -55,13 +56,16 @@ public class PlayerDAO {
     private static List<Player> read(PreparedStatement ps) throws SQLException {
         List<Player> players = new ArrayList<>();
         try (ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) players.add(new Player(rs.getInt(1), rs.getString(2), rs.getInt(3), rs.getInt(4), rs.getInt(5)));
+            while (rs.next()) players.add(new Player(rs.getInt(1),
+                    rs.getString(2), rs.getInt(3),
+                    rs.getInt(4), rs.getInt(5)));
         }
         return players;
     }
 
     private static String clean(String username) {
-        if (username == null || username.isBlank()) throw new IllegalArgumentException("Username is required");
+        if (username == null || username.isBlank())
+            throw new IllegalArgumentException("Username is required");
         return username.strip();
     }
 }
