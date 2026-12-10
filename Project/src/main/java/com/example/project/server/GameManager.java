@@ -83,6 +83,17 @@ public class GameManager {
                     + "|" + progression.getGuesses()
                     + "|" + progression.getRemainingGuesses());
 
+            // Send this player's guess and feedback to the opponent.
+            for (ClientHandler otherPlayer : players) {
+                if (otherPlayer != player) {
+                    otherPlayer.sendMessage("OPPONENT_RESULT|"
+                            + player.getUsername()
+                            + "|" + results.getGuess()
+                            + "|" + feedback
+                            + "|" + progression.getGuesses()
+                            + "|" + progression.getRemainingGuesses());
+                }
+            }
             // The first player to solve the word wins immediately.
             if (results.isCorrectGuess()) {
 

@@ -37,9 +37,15 @@ public class GameController {
     @FXML
     private Label finalScoreLabel;
 
+    @FXML
+    private GridPane opponentBoard;
+
     private final List<Label[]> boardRows = new ArrayList<>();
+    private final List<Label[]> opponentBoardRows = new ArrayList<>();
+
     private WordleClient client;
     private int currentRow = 0;
+    private int opponentCurrentRow = 0;
 
     public void setUsername(String username) {
         this.clientUsername = username;
@@ -62,6 +68,12 @@ public class GameController {
             case "RESULT":
                 if (parts.length == 5) {
                     displayServerResult(parts);
+                }
+                break;
+
+            case "OPPONENT_RESULT":
+                if (parts.length == 6) {
+                    displayOpponentResult(parts);
                 }
                 break;
 
@@ -108,6 +120,7 @@ public class GameController {
                 break;
         }
     }
+
 
     private void displayServerResult(String[] parts) {
         String guess = parts[1];
@@ -161,37 +174,102 @@ public class GameController {
         guessField.setDisable(false);
     }
 
-    @FXML
-    public void initialize() {
+    private void displayOpponentResult(String[] parts) {
+        String guess = parts[2];
+        String[] feedback = parts[3].split(",");
 
-        for (int row = 0; row < 6; row++) {
-
-            Label[] cells = new Label[7];
-
-            for (int col = 0; col < 7; col++) {
-
-                Label cell = new Label("");
-                cell.setPrefSize(45, 45);
-
-                cell.setStyle(
-                        "-fx-border-color: gray;" +
-                                "-fx-border-width: 2;" +
-                                "-fx-font-size: 20px;" +
-                                "-fx-font-weight: bold;" +
-                                "-fx-alignment: center;"
-                );
-
-                StackPane square = new StackPane(cell);
-                square.setPrefSize(45, 45);
-
-                gameBoard.add(square, col, row);
-
-                cells[col] = cell;
-            }
-
-            boardRows.add(cells);
+        if (opponentCurrentRow >= 6 || feedback.length != 7) {
+            return;
         }
+
+        for (int col = 0; col < 7; col++) {
+            Label cell = opponentBoardRows.get(opponentCurrentRow)[col];
+
+            cell.setText(String.valueOf(guess.charAt(col)));
+
+            Status status = Status.valueOf(feedback[col]);
+
+            if (status == Status.GREEN) {
+                cell.setStyle("-fx-background-color: #538d4e;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-border-color: #538d4e;" +
+                        "-fx-font-size: 20px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-alignment: center;");
+            } else if (status == Status.YELLOW) {
+                cell.setStyle("-fx-background-color: #b59f3b;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-border-color: #b59f3b;" +
+                        "-fx-font-size: 20px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-alignment: center;");
+            } else {
+                cell.setStyle("-fx-background-color: #787c7e;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-border-color: #787c7e;" +
+                        "-fx-font-size: 20px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-alignment: center;");
+            }
+        }
+
+        opponentCurrentRow++;
     }
+
+@FXML
+public void initialize() {
+    // Create the local player's board.
+    for (int row = 0; row < 6; row++) {
+        Label[] cells = new Label[7];
+
+        for (int col = 0; col < 7; col++) {
+            Label cell = new Label("");
+            cell.setPrefSize(45, 45);
+
+            cell.setStyle(
+                    "-fx-border-color: gray;" +
+                            "-fx-border-width: 2;" +
+                            "-fx-font-size: 20px;" +
+                            "-fx-font-weight: bold;" +
+                            "-fx-alignment: center;"
+            );
+
+            StackPane square = new StackPane(cell);
+            square.setPrefSize(45, 45);
+
+            gameBoard.add(square, col, row);
+            cells[col] = cell;
+        }
+
+        boardRows.add(cells);
+    }
+
+    // Create the opponent's board separately.
+    for (int row = 0; row < 6; row++) {
+        Label[] cells = new Label[7];
+
+        for (int col = 0; col < 7; col++) {
+            Label cell = new Label("");
+            cell.setPrefSize(45, 45);
+
+            cell.setStyle(
+                    "-fx-border-color: gray;" +
+                            "-fx-border-width: 2;" +
+                            "-fx-font-size: 20px;" +
+                            "-fx-font-weight: bold;" +
+                            "-fx-alignment: center;"
+            );
+
+            StackPane square = new StackPane(cell);
+            square.setPrefSize(45, 45);
+
+            opponentBoard.add(square, col, row);
+            cells[col] = cell;
+        }
+
+        opponentBoardRows.add(cells);
+    }
+}
 
     @FXML
     protected void onSubmitGuessClick() {

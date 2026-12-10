@@ -27,6 +27,12 @@
               alignment="CENTER"
               hgap="5"
               vgap="5"/>
+    <Label text="Opponent's Board"/>
+
+    <GridPane fx:id="opponentBoard"
+              alignment="CENTER"
+              hgap="5"
+              vgap="5"/>
 
     <HBox alignment="CENTER" spacing="10">
         <TextField fx:id="guessField"
