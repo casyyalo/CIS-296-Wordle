@@ -43,7 +43,9 @@
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-api</artifactId>
             <version>${junit.version}</version>
-            <scope>test</scope>
+            <!-- provided: DatabaseTest lives in src/main, so the main code must compile against JUnit,
+                 but the game itself does not need JUnit to run -->
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -70,6 +72,17 @@
                 <configuration>
                     <argLine>--enable-native-access=org.xerial.sqlitejdbc --add-reads com.example.project=org.junit.jupiter.api</argLine>
                 </configuration>
+                <executions>
+                    <execution>
+                        <!-- Also run *Test classes kept next to the code in src/main (e.g. database/DatabaseTest) -->
+                        <id>main-folder-tests</id>
+                        <goals><goal>test</goal></goals>
+                        <configuration>
+                            <testClassesDirectory>${project.build.outputDirectory}</testClassesDirectory>
+                            <includes><include>**/*Test.java</include></includes>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.openjfx</groupId>
