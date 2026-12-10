@@ -28,7 +28,8 @@
            text="Player:"
            style="-fx-font-size: 16px;"/>
 
-    <Label text="Waiting for another player..."
+    <Label fx:id="statusLabel"
+           text="Connecting to server..."
            style="-fx-font-size: 16px;"/>
 
     <Button text="Start Game (Test)"

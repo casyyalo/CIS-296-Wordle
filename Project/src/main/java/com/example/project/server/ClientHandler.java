@@ -61,6 +61,13 @@ public class ClientHandler implements Runnable {
                     gameManager.playerJoined(this);
                 }
                 break;
+            case "GUESS":
+                if (parts.length < 2 || parts[1].isBlank()) {
+                    sendMessage("ERROR|GUESS needs a word");
+                } else {
+                    gameManager.handleGuess(this, parts[1].trim());
+                }
+                break;
             // Later: case "GUESS": gameManager.handleGuess(this, parts[1]); break;
             default:
                 sendMessage("ERROR|Unknown command: " + command);

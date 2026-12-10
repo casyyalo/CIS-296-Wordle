@@ -12,6 +12,7 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import com.example.project.client.WordleClient;
 
 public class HelloController {
 
@@ -27,35 +28,48 @@ public class HelloController {
     @FXML
     private Label statusLabel;
 
+
     @FXML
     protected void onConnectButtonClick() {
-
         String username = usernameField.getText().trim();
         String serverAddress = serverField.getText().trim();
 
         if (username.isEmpty()) {
             statusLabel.setText("Please enter a username.");
-        } else if (serverAddress.isEmpty()) {
+            return;
+        }
+
+        if (serverAddress.isEmpty()) {
             statusLabel.setText("Please enter a server address.");
-        } else {
-            try {
-                FXMLLoader loader = new FXMLLoader(
-                        HelloApplication.class.getResource("waiting-view.fxml")
-                );
+            return;
+        }
 
-                Parent root = loader.load();
+        WordleClient client = new WordleClient();
 
-                WaitingController waitingController = loader.getController();
-                waitingController.setUsername(username);
+        try {
+            // Connect to the server and register the player
+            client.connect(serverAddress, username);
 
-                Stage stage = (Stage) statusLabel.getScene().getWindow();
-                stage.setScene(new Scene(root, 420, 500));
-                stage.setTitle("Wordle - Waiting for Player");
+            // Load the waiting screen
+            FXMLLoader loader = new FXMLLoader(
+                    HelloApplication.class.getResource("waiting-view.fxml")
+            );
 
-            } catch (IOException e) {
-                LOGGER.log(Level.SEVERE, "Could not open waiting screen.", e);
-                statusLabel.setText("Could not open waiting screen.");
-            }
+            Parent root = loader.load();
+
+            WaitingController waitingController = loader.getController();
+            waitingController.setUsername(username);
+            waitingController.setClient(client);
+
+            Stage stage = (Stage) statusLabel.getScene().getWindow();
+            stage.setScene(new Scene(root, 420, 500));
+            stage.setTitle("Wordle - Waiting for Player");
+
+        } catch (IOException e) {
+            client.close();
+            LOGGER.log(Level.SEVERE, "Could not connect to server.", e);
+            statusLabel.setText("Could not connect to server. Check the address.");
         }
     }
+
 }

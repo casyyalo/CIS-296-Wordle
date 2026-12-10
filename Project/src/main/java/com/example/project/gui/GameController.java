@@ -5,17 +5,17 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
-import com.example.project.game.WordleGame;
-import com.example.project.game.GuessResults;
 import com.example.project.game.Status;
 import java.util.ArrayList;
 import java.util.List;
-import com.example.project.game.WordBank;
+import com.example.project.client.WordleClient;
 
 public class GameController {
 
     @FXML
     private GridPane gameBoard;
+
+    private String clientUsername;
 
     @FXML
     private TextField guessField;
@@ -33,14 +33,131 @@ public class GameController {
     private Label finalScoreLabel;
 
     private final List<Label[]> boardRows = new ArrayList<>();
-
+    private WordleClient client;
     private int currentRow = 0;
-    private WordleGame game;
+
+    public void setUsername(String username) {
+        this.clientUsername = username;
+    }
+
+    public void setClient(WordleClient client) {
+        this.client = client;
+
+        client.setMessageListener(message ->
+                javafx.application.Platform.runLater(
+                        () -> handleServerMessage(message)
+                )
+        );
+    }
+
+    private void handleServerMessage(String message) {
+        String[] parts = message.split("\\|");
+
+        switch (parts[0]) {
+            case "RESULT":
+                if (parts.length == 5) {
+                    displayServerResult(parts);
+                }
+                break;
+
+            case "WINNER":
+                if (parts.length >= 2) {
+                    if (parts[1].equals(clientUsername)) {
+                        statusLabel.setText("Congratulations! You won the match!");
+                    } else {
+                        statusLabel.setText(parts[1] + " won the match. Better luck next time!");
+                    }
+                    guessField.setDisable(true);
+
+                    if (parts.length >= 3) {
+                        answerLabel.setText("The correct word was: " + parts[2]);
+                    }
+                }
+                break;
+
+            case "FINISHED":
+                statusLabel.setText("You used all 6 guesses. Waiting for the other player...");
+                finalScoreLabel.setText("You did not solve the word.");
+                guessField.setDisable(true);
+                break;
+
+            case "DRAW":
+                statusLabel.setText("It's a draw!");
+                guessField.setDisable(true);
+                answerLabel.setText("The correct word was: " + parts[1]);
+                break;
+
+            case "ERROR":
+                statusLabel.setText(parts.length > 1 ? parts[1] : "Server error.");
+                guessField.setDisable(false);
+                break;
+
+            case "DISCONNECT":
+                statusLabel.setText("The other player disconnected.");
+                guessField.setDisable(true);
+                break;
+
+            case "CONNECTION_LOST":
+                statusLabel.setText("Connection to server lost.");
+                guessField.setDisable(true);
+                break;
+        }
+    }
+
+    private void displayServerResult(String[] parts) {
+        String guess = parts[1];
+        String[] feedback = parts[2].split(",");
+
+        int guessesUsed = Integer.parseInt(parts[3]);
+        int guessesRemaining = Integer.parseInt(parts[4]);
+
+        if (currentRow >= 6 || feedback.length != 7) {
+            return;
+        }
+
+        for (int col = 0; col < 7; col++) {
+            Label cell = boardRows.get(currentRow)[col];
+
+            cell.setText(String.valueOf(guess.charAt(col)));
+
+            Status status = Status.valueOf(feedback[col]);
+
+            if (status == Status.GREEN) {
+                cell.setStyle("-fx-background-color: #538d4e;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-border-color: #538d4e;" +
+                        "-fx-font-size: 20px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-alignment: center;");
+            } else if (status == Status.YELLOW) {
+                cell.setStyle("-fx-background-color: #b59f3b;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-border-color: #b59f3b;" +
+                        "-fx-font-size: 20px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-alignment: center;");
+            } else {
+                cell.setStyle("-fx-background-color: #787c7e;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-border-color: #787c7e;" +
+                        "-fx-font-size: 20px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-alignment: center;");
+            }
+        }
+
+        currentRow++;
+
+        guessesRemainingLabel.setText(
+                "Guesses remaining: " + guessesRemaining
+        );
+
+        statusLabel.setText("Guess submitted! " + guessesUsed + " guesses used.");
+        guessField.setDisable(false);
+    }
 
     @FXML
     public void initialize() {
-
-        game = new WordleGame(WordBank.getRandomWord());
 
         for (int row = 0; row < 6; row++) {
 
@@ -73,7 +190,6 @@ public class GameController {
 
     @FXML
     protected void onSubmitGuessClick() {
-
         String guess = guessField.getText().trim().toUpperCase();
 
         if (guess.length() != 7) {
@@ -91,109 +207,21 @@ public class GameController {
             return;
         }
 
-        GuessResults results;
-
-        try {
-            results = game.checkGuess(guess);
-        } catch (IllegalArgumentException e) {
-            statusLabel.setText(e.getMessage());
+        if (client == null) {
+            statusLabel.setText("Not connected to the server.");
             return;
         }
 
-        Status[] statuses = results.getStatus();
-
-        for (int col = 0; col < 7; col++) {
-
-            Label cell = boardRows.get(currentRow)[col];
-
-            cell.setText(String.valueOf(guess.charAt(col)));
-
-            if (statuses[col] == Status.GREEN) {
-                cell.setStyle(
-                        "-fx-background-color: #538d4e;" +
-                                "-fx-text-fill: white;" +
-                                "-fx-border-color: #538d4e;" +
-                                "-fx-font-size: 20px;" +
-                                "-fx-font-weight: bold;" +
-                                "-fx-alignment: center;"
-                );
-
-            } else if (statuses[col] == Status.YELLOW) {
-                cell.setStyle(
-                        "-fx-background-color: #b59f3b;" +
-                                "-fx-text-fill: white;" +
-                                "-fx-border-color: #b59f3b;" +
-                                "-fx-font-size: 20px;" +
-                                "-fx-font-weight: bold;" +
-                                "-fx-alignment: center;"
-                );
-
-            } else {
-                cell.setStyle(
-                        "-fx-background-color: #787c7e;" +
-                                "-fx-text-fill: white;" +
-                                "-fx-border-color: #787c7e;" +
-                                "-fx-font-size: 20px;" +
-                                "-fx-font-weight: bold;" +
-                                "-fx-alignment: center;"
-                );
-            }
-        }
-
-        currentRow++;
-
-        guessesRemainingLabel.setText(
-                "Guesses remaining: " + (6 - currentRow)
-        );
+        client.sendMessage("GUESS|" + guess);
 
         guessField.clear();
-
-        if (results.isCorrectGuess()) {
-            statusLabel.setText("Congratulations! You guessed the word!");
-            finalScoreLabel.setText("You solved it in " + currentRow + " guesses!");
-            guessField.setDisable(true);
-        }
-        else if (currentRow >= 6) {
-            finalScoreLabel.setText("You used all 6 guesses.");
-            statusLabel.setText("Game over! No guesses remaining.");
-            answerLabel.setText("The correct word was: " + game.getSecretWord());
-            guessField.setDisable(true);
-        }
-        else {
-            statusLabel.setText("Guess submitted! " + (6 - currentRow) + " guesses remaining.");
-        }
+        guessField.setDisable(true);
+        statusLabel.setText("Guess sent! Waiting for server...");
     }
+
     @FXML
     protected void onPlayAgainClick() {
-
-        // Start a new game with a new random word
-        game = new WordleGame(WordBank.getRandomWord());
-
-        // Reset the board
-        for (int row = 0; row < 6; row++) {
-            for (int col = 0; col < 7; col++) {
-
-                Label cell = boardRows.get(row)[col];
-
-                cell.setText("");
-
-                cell.setStyle(
-                        "-fx-border-color: gray;" +
-                                "-fx-border-width: 2;" +
-                                "-fx-font-size: 20px;" +
-                                "-fx-font-weight: bold;" +
-                                "-fx-alignment: center;"
-                );
-            }
-        }
-
-        // Reset the game state
-        currentRow = 0;
-        guessesRemainingLabel.setText("Guesses remaining: 6");
-        guessField.clear();
-        guessField.setDisable(false);
-        statusLabel.setText("Enter your first guess.");
-        answerLabel.setText("");
-        finalScoreLabel.setText("");
+        statusLabel.setText("Please return to the main menu to start a new match.");
     }
+
 }
