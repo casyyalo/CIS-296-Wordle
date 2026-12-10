@@ -1,3 +1,4 @@
+
 module com.example.project {
     requires javafx.controls;
     requires javafx.fxml;
@@ -9,6 +10,10 @@ module com.example.project {
     requires org.xerial.sqlitejdbc;
 
     opens com.example.project.gui to javafx.fxml;
-    exports com.example.project.gui;
     opens com.example.project.database;
+    opens com.example.project.game;
+
+    exports com.example.project.gui;
+    exports com.example.project.database;
+    exports com.example.project.game;
 }

@@ -122,4 +122,8 @@ public class WordleGame {
     public int getMaxAttempts() {
         return MAX_ATTEMPTS;
     }
+
+    public String getSecretWord() {
+        return secretWord;
+    }
 }
