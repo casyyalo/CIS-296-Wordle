@@ -37,6 +37,24 @@ public class WaitingController {
         }
     }
 
+    @FXML
+    protected void onStartGameClick() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    HelloApplication.class.getResource("game-view.fxml")
+            );
+
+            Parent root = loader.load();
+
+            Stage stage = (Stage) usernameLabel.getScene().getWindow();
+            stage.setScene(new Scene(root, 500, 600));
+            stage.setTitle("Wordle - Game");
+
+        } catch (IOException e) {
+            LOGGER.log(Level.SEVERE, "Could not open game screen.", e);
+        }
+    }
+
     public void setUsername(String username) {
         usernameLabel.setText("Player: " + username);
     }
